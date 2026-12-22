@@ -10,8 +10,8 @@ export default function MainRoutes(){
     return(
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Main />} />
-                <Route path="/repositorio/:repositorio" element={<Repositorio />} />
+                <Route exact path="/" element={<Main />} />
+                <Route exact path="/Main/repositorio" element={<Repositorio />} />
             </Routes>
         </BrowserRouter>
     );
