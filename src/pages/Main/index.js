@@ -1,5 +1,5 @@
 
-import React, {useState,useCallback} from "react";
+import React, {useState,useCallback, useEffect} from "react";
 import {FaGithub, FaPlus, FaSpinner, FaBars, FaTrash} from "react-icons/fa";
 import {Container, Form, SubmitButton, List, DeleteButton} from "./styles";
 import api from "../../Services/Api";
@@ -9,9 +9,21 @@ export default function Main(){
 
     const [newRepo, setNewRepo] = useState('');
 
-     const [repositorios, setrepositorios] = useState([]);
+     const [repositorios, setrepositorios] = useState(() => {
+    const repoStorage = localStorage.getItem('repos');
+    return repoStorage ? JSON.parse(repoStorage) : [];
+  });
 
      const [loanding, setloanding] = useState(false)
+
+     const [alert, setAlert] = useState(null);
+
+    
+  // Salvar alterações: roda quando a lista muda
+  useEffect(() => {
+    // vírgula entre 'repos' e JSON
+    localStorage.setItem('repos', JSON.stringify(repositorios));
+  }, [repositorios]);
    
       
   const handleSubmit = useCallback((e) => {
@@ -19,7 +31,18 @@ export default function Main(){
 
     async function submit(){
         setloanding(true);
+        setAlert(null)
         try{
+
+          if(newRepo === ''){
+            throw new Error('Você precisar um repositorio');
+            }
+
+          const hasRepo = repositorios.find(repo => repo.name === newRepo);
+
+          if(hasRepo){
+            throw new Error ('Repositorio Duplicado');
+          }
 
             console.log('Aguardando a resposta...');
 
@@ -33,6 +56,7 @@ export default function Main(){
        setNewRepo(''); 
 
         }catch(error){
+          setAlert(true)
             console.log(error);
         }finally{
              setloanding(false);
@@ -46,7 +70,14 @@ export default function Main(){
 
    function handleinputChange(e){
     setNewRepo(e.target.value);
+    setAlert(null);
   }
+
+    const handleDelete = useCallback((repo)=> {
+        const find = repositorios.filter(r => r.name !== repo);
+        setrepositorios(find);
+      }, ['repositorios']);
+    
 
     return(
         <Container>
@@ -54,7 +85,7 @@ export default function Main(){
             <h1>Meus repositorios
             </h1>
 
-            <Form onSubmit={handleSubmit}>
+            <Form onSubmit={handleSubmit} error={alert}>
                 <input 
                 type="text"
                  placeholder="Adicionar repositorios" 
@@ -78,7 +109,7 @@ export default function Main(){
             <li key={repo.name}>
               <span>
                 {/* botão de excluir (ainda sem ação) */}
-                <DeleteButton onClick={() => {}}>
+                <DeleteButton onClick={() => handleDelete(repo.name) }>
                   <FaTrash size={14} />
                 </DeleteButton>
                 {repo.name}

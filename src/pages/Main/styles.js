@@ -31,7 +31,7 @@ flex-direction: row;
 
 input {
     flex: 1px;
-    border: 1px solid #ddd;
+    border: 1px solid ${props => (props.error ? '#ff0000' : ' #eee')};
     padding: 10px 15px;
     border-radius: 4px;
     font-size: 17px;
@@ -78,7 +78,7 @@ list-style: none;
 margin-top: 20px;
 
 li{
-    padding: 15px;
+    padding: 15px 0;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -95,9 +95,12 @@ a{
 }
 `;
 export const DeleteButton = styled.button.attrs({ type: 'button' })`
-    margin-left: 6px;
     background: transparent;
+    color:  #0d2636;
     border: 0;
+    padding: 8px 7px;
+    outline: 0;
+    border-radius: 4px;
 `;
 
 
